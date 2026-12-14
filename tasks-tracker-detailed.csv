@@ -1,0 +1,57 @@
+Task name,Status,Priority,Phase,Milestone Tag,Deliverable
+Monorepo setup,Done,High,Phase 1 — Foundation and authentication,MVP foundation,"Init pnpm workspaces + Turborepo root; scaffold apps/web (Next.js + Tailwind + shadcn/ui + TanStack Query), apps/api (Express + tRPC + Zod), apps/worker (BullMQ); create shared packages (database, auth, validators, trpc, ui, config, types); verify pnpm dev runs all apps."
+Docker infrastructure,Done,High,Phase 1 — Foundation and authentication,MVP foundation,"Create docker-compose.yml with PostgreSQL (pgvector image), Redis, and S3-compatible storage (MinIO); add Dockerfiles for web, api, and worker with .env.example."
+PostgreSQL and Prisma,Done,High,Phase 1 — Foundation and authentication,MVP foundation,"Configure Prisma in packages/database with pgvector extension enabled; create initial User/Session schema, run first migration, and export typed Prisma client."
+Authentication and sessions,Done,High,Phase 1 — Foundation and authentication,MVP foundation,"Build register/login/logout endpoints in packages/auth + apps/api with hashed passwords, HTTP-only JWT/session cookies, tRPC protectedProcedure middleware, and Next.js auth guards."
+User profile,Done,High,Phase 1 — Foundation and authentication,MVP foundation,"Create basic profile CRUD (name, email, avatar upload to S3, role selection: candidate/recruiter) with Zod validation and frontend settings page."
+Testing and CI,Done,High,Phase 1 — Foundation and authentication,MVP foundation,"Configure Vitest across apps/packages, write sample unit + tRPC integration tests, and add GitHub Actions workflow for lint, typecheck, and test on push."
+Resume upload,Done,High,Phase 2 — Resume and candidate profile,,Implement presigned S3 upload flow (PDF/DOCX) with file-type/size Zod validation and resume metadata stored in PostgreSQL.
+Resume parsing,Done,High,Phase 2 — Resume and candidate profile,,"Add BullMQ worker job to extract text from uploaded resumes, parse structured JSON via LLM API, and store embeddings in pgvector for RAG."
+"Education, experience and skills",Done,High,Phase 2 — Resume and candidate profile,,"Build Prisma models, tRPC routers, and editable UI forms for candidate education, work history, and tagged skills."
+Project management,Done,High,Phase 2 — Resume and candidate profile,,"Add portfolio project CRUD (title, description, tech stack, GitHub/live links) to candidate profile."
+Profile completion,Done,High,Phase 2 — Resume and candidate profile,,Compute profile completion percentage on backend and render progress bar + missing-section prompts on candidate dashboard.
+Interview configuration,Done,High,Phase 3 — Personal AI mock interviews,First major release,"Build setup form for mock interviews (target role, difficulty, tech stack, duration, resume/JD context) saved as an InterviewSession record."
+AI question generation,Done,High,Phase 3 — Personal AI mock interviews,First major release,"Implement RAG pipeline querying pgvector resume/JD chunks + LLM API to generate tailored, follow-up-aware interview questions."
+Text-based interviews,Done,High,Phase 3 — Personal AI mock interviews,First major release,"Build real-time chat-style interview UI in Next.js with timer, question progression, and tRPC mutations/streaming responses."
+Answer storage,Done,High,Phase 3 — Personal AI mock interviews,First major release,"Persist every question, candidate answer, timestamp, and session transcript in PostgreSQL with resume-session support."
+AI evaluation,Done,High,Phase 3 — Personal AI mock interviews,First major release,"Queue background BullMQ job to score answers via LLM rubric (technical accuracy, clarity, depth) and save structured feedback."
+Reports and history,Done,High,Phase 3 — Personal AI mock interviews,First major release,"Build interview history list and detailed scorecard page showing strengths, weak areas, and per-question AI feedback."
+Organization creation,Done,Medium,Phase 4 — Organization management,,"Create Organization Prisma model, creation flow (name, slug, logo, website), and auto-assign creator as Owner."
+Membership management,Done,Medium,Phase 4 — Organization management,,"Build member list UI and tRPC endpoints to view, update roles, or remove members within an organization."
+Invitations,Done,Medium,Phase 4 — Organization management,,"Implement email invite tokens with expiry, invite acceptance flow, and pending-invite management."
+Roles and permissions,Done,Medium,Phase 4 — Organization management,,"Add RBAC middleware (Owner, Admin, Recruiter, Interviewer) enforced in tRPC procedures and frontend UI."
+Departments,Done,Medium,Phase 4 — Organization management,,Add Department CRUD under organizations so jobs and interviewers can be grouped by team.
+Organization switching,Done,Medium,Phase 4 — Organization management,,Build workspace switcher in navbar persisting active orgId in session/context and scoping all tRPC queries.
+Create and publish jobs,Done,Medium,Phase 5 — Job portal,,"Build multi-step job posting form (title, JD, skills, salary, location, draft/published status) with JD embeddings stored in pgvector."
+Public job discovery,Done,Medium,Phase 5 — Job portal,,Create public SSR/SEO-friendly /jobs listing page displaying active published roles.
+Job search and filtering,Done,Medium,Phase 5 — Job portal,,"Add keyword search and filters (location, remote/hybrid, experience level, skills, salary) backed by indexed Postgres queries."
+Job details,Done,Medium,Phase 5 — Job portal,,"Build public /jobs/[slug] page with company info, full JD, requirements, and Apply/Save CTAs."
+Saved jobs,Done,Medium,Phase 5 — Job portal,,Add bookmark toggle for candidates with a Saved Jobs tab in their dashboard.
+Job applications,Done,Medium,Phase 6 — Applications and recruitment,,"Build candidate apply flow attaching profile/resume + optional cover note, preventing duplicate applications."
+Application tracking,Done,Medium,Phase 6 — Applications and recruitment,,Create candidate My Applications page displaying live status badges and timeline updates.
+Recruiter dashboard,Done,Medium,Phase 6 — Applications and recruitment,,"Build org-scoped dashboard with open jobs, recent applicants, and key hiring metrics."
+Candidate pipeline,Done,Medium,Phase 6 — Applications and recruitment,,"Implement Kanban/table pipeline view (Applied, Screening, Interview, Offer, Hired, Rejected) with stage transitions."
+Application status history,Done,Medium,Phase 6 — Applications and recruitment,,"Log every stage change (actor, timestamp, note) in an audit table and display it on the application detail view."
+Job-specific AI interview,Done,Medium,Phase 7 — AI recruitment screening,,"Allow recruiters to attach an AI screening template (custom questions, passing threshold, deadline) to a job posting."
+Candidate-specific questions,Done,Medium,Phase 7 — AI recruitment screening,,Combine job JD + candidate resume via pgvector RAG to generate personalized screening questions per applicant.
+AI assessment,Done,Medium,Phase 7 — AI recruitment screening,,Auto-evaluate completed screening interviews against job criteria and compute weighted match scores.
+Recruiter report,Done,Medium,Phase 7 — AI recruitment screening,,"Build recruiter-facing screening report with overall score, red flags, transcript highlights, and skill breakdown."
+Human shortlisting,Done,Medium,Phase 7 — AI recruitment screening,,Add shortlist/reject actions with recruiter notes directly from the AI screening report.
+Interview scheduling,Done,Medium,Phase 8 — Human interviews,,"Build scheduling flow with time slots, timezone handling, calendar invite (.ics) generation, and status tracking."
+Interviewer assignments,Done,Medium,Phase 8 — Human interviews,,Allow recruiters to assign one or more org members as interviewers with access to candidate profile and AI report.
+Feedback forms,Done,Medium,Phase 8 — Human interviews,,Create structured scorecard forms (rubric ratings + hire/no-hire recommendation) submitted by interviewers.
+Interview history,Done,Medium,Phase 8 — Human interviews,,"Aggregate all AI + human interview rounds, transcripts, and scorecards into a single candidate timeline."
+Hiring decisions,Done,Medium,Phase 8 — Human interviews,,"Build final decision workflow requiring approval, status update, and internal decision rationale."
+Offer management,Done,Medium,Phase 8 — Human interviews,,"Create offer record (compensation, start date, expiry, PDF/letter) with candidate accept/decline flow."
+Voice interviews,Not started,Low,Phase 9 — Advanced features,,Integrate STT + TTS with low-latency audio streaming so candidates can complete spoken AI interviews.
+Video interviews,Not started,Low,Phase 9 — Advanced features,,Implement WebRTC real-time audio/video rooms with recording upload to S3 and playback in recruiter reports.
+Job recommendations,Done,Low,Phase 9 — Advanced features,,"Use pgvector cosine similarity between candidate resume embeddings and job JD embeddings to rank top matches."
+Skill gap analysis,Done,Low,Phase 9 — Advanced features,,Compare candidate skills against target role/JD via LLM to highlight missing skills and learning recommendations.
+Notifications and messaging,Done,Low,Phase 9 — Advanced features,,"Add in-app notifications, email alerts (worker jobs), and recruiter-candidate messaging thread."
+Advanced analytics,Done,Low,Phase 9 — Advanced features,,"Build recruiter analytics dashboard (time-to-hire, funnel conversion rates, AI score distributions)."
+Subscription management,Not started,Low,Phase 10 — Production and monetization,,"Implement SaaS plans (Free, Pro, Enterprise) with seat/job/interview limits enforced via middleware."
+Payment integration,Not started,Low,Phase 10 — Production and monetization,,"Integrate Stripe/Razorpay checkout, webhooks, invoicing, and billing portal for organizations."
+AI usage billing,Not started,Low,Phase 10 — Production and monetization,,"Track LLM tokens, STT/TTS minutes, and interview credits per org with usage alerts and metered billing."
+Organization verification,Not started,Low,Phase 10 — Production and monetization,,Add domain/email verification and manual admin approval badge for legitimate hiring companies.
+Security audit,Not started,Low,Phase 10 — Production and monetization,,"Enforce rate limiting, CORS, RBAC audit, S3 signed-URL expiry, input sanitization, and secret management."
+Production deployment,Not started,Low,Phase 10 — Production and monetization,,"Configure production Docker builds, managed Postgres/Redis, CI/CD pipelines, logging, and error monitoring."

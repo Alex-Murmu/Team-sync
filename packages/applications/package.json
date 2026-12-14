@@ -1,0 +1,25 @@
+{
+  "name": "@team-sync/applications",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "packageManager": "pnpm@10.33.2",
+  "dependencies": {
+    "@team-sync/ai": "workspace:*",
+    "@team-sync/database": "workspace:*",
+    "@team-sync/errors": "workspace:*",
+    "@team-sync/organizations": "workspace:*",
+    "@team-sync/types": "workspace:*",
+    "@team-sync/validators": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

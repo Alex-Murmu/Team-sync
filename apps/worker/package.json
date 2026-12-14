@@ -1,0 +1,33 @@
+{
+  "name": "@team-sync/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "check-types": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.33.2",
+  "dependencies": {
+    "@team-sync/ai": "workspace:*",
+    "@team-sync/config": "workspace:*",
+    "@team-sync/database": "workspace:*",
+    "@team-sync/interviews": "workspace:*",
+    "@team-sync/storage": "workspace:*",
+    "@team-sync/types": "workspace:*",
+    "bullmq": "^5.0.0",
+    "dotenv": "^18.0.10",
+    "ioredis": "^5.0.0",
+    "mammoth": "^1.9.0",
+    "unpdf": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

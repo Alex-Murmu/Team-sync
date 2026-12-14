@@ -1,0 +1,19 @@
+{
+  "name": "@team-sync/errors",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "packageManager": "pnpm@10.33.2",
+  "dependencies": {
+    "@team-sync/types": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

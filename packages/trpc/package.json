@@ -1,0 +1,41 @@
+{
+  "name": "@team-sync/trpc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "",
+  "main": "index.js",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.33.2",
+  "dependencies": {
+    "@team-sync/auth": "workspace:*",
+    "@team-sync/applications": "workspace:*",
+    "@team-sync/screening": "workspace:*",
+    "@team-sync/config": "workspace:*",
+    "@team-sync/database": "workspace:*",
+    "@team-sync/errors": "workspace:*",
+    "@team-sync/interviews": "workspace:*",
+    "@team-sync/jobs": "workspace:*",
+    "@team-sync/notifications": "workspace:*",
+    "@team-sync/organizations": "workspace:*",
+    "@team-sync/profiles": "workspace:*",
+    "@team-sync/queue": "workspace:*",
+    "@team-sync/resumes": "workspace:*",
+    "@team-sync/types": "workspace:*",
+    "@team-sync/validators": "workspace:*",
+    "@trpc/server": "^11.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "typescript": "^7.0.2"
+  }
+}

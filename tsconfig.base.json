@@ -1,0 +1,21 @@
+{
+  // Tells editors (VS Code) which schema to use for autocomplete & validation
+  "$schema": "https://json.schemastore.org/tsconfig",
+
+  "compilerOptions": {                       // Output JavaScript should target ES2022 features // Examples: top-level await, modern class features, etc.
+    "target": "ES2022",                      // Which JavaScript APIs/types are available// Gives TypeScript definitions for ES2022 built-ins// Example: Promise, Array.at(), Error.cause, etc.
+    "lib": ["ES2022"],                       // Use modern ES module syntax// import/export stays intact
+    "module": "ESNext",                      // Resolve imports like Vite, Bun, modern bundlers do// Recommended for Vite, React, Next.js, Bun
+    "moduleResolution": "Bundler",           // Enables all major strict type-checking rules// Highly recommended for production apps
+    "strict": true,                          // TypeScript only checks types// Does NOT generate .js files// Useful when Vite, Next.js or Bun handles compilation
+    "noEmit": true,                          // Makes CommonJS packages easier to import// Example:// import express from "express"
+    "esModuleInterop": true,                 // Skip checking type definitions in node_modules// Speeds up compilation significantly
+    "skipLibCheck": true,                    // Ensures file names match import casing exactly// Prevents Windows/Linux case-sensitivity bugs
+    "forceConsistentCasingInFileNames": true,// Allows importing JSON files// Example:// import data from "./data.json"
+    "resolveJsonModule": true,               // Each file can be compiled independently// Required
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true
+}
+}

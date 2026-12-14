@@ -1,0 +1,11 @@
+# Index source code only. Manifests and configs create noise clusters
+# (god nodes like "typescript" / "compilerOptions") and add no architecture signal.
+**/package.json
+**/tsconfig*.json
+**/components.json
+**/eslint.config.mjs
+**/*.d.ts
+turbo.json
+pnpm-workspace.yaml
+pnpm-lock.yaml
+docker-compose.yml

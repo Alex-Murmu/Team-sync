@@ -1,0 +1,780 @@
+// Prisma ORM 7: the `prisma-client` generator emits TypeScript into the source
+// tree, and every client needs a driver adapter (see src/index.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CANDIDATE
+  RECRUITER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(CANDIDATE)
+  avatarUrl    String?  @map("avatar_url")
+  avatarKey    String?  @map("avatar_key")
+  headline     String?
+  bio          String?
+  location     String?
+  phone        String?
+  website      String?
+  linkedinUrl  String?  @map("linkedin_url")
+  githubUrl    String?  @map("github_url")
+  desiredRole  String?  @map("desired_role")
+  yearsExperience Int?  @map("years_experience")
+  activeOrganizationId String? @map("active_organization_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @default(now()) @map("updated_at")
+
+  sessions Session[]
+  resumes Resume[]
+  educations Education[]
+  experiences Experience[]
+  skills UserSkill[]
+  projects Project[]
+  interviews InterviewSession[]
+  activeOrganization Organization? @relation("ActiveOrganization", fields: [activeOrganizationId], references: [id], onDelete: SetNull)
+  organizationsCreated Organization[] @relation("OrganizationCreator")
+  organizationMemberships OrganizationMember[]
+  invitationsSent Invitation[]
+  createdJobs Job[] @relation("JobCreator")
+  savedJobs SavedJob[]
+  applications Application[] @relation("CandidateApplications")
+  applicationStatusChanges ApplicationStatusHistory[] @relation("ApplicationStatusActor")
+  screeningReportsReviewed ScreeningReport[] @relation("ScreeningReviewer")
+  interviewSlotsCreated InterviewSlot[] @relation("SlotCreator")
+  interviewBookings InterviewBooking[] @relation("BookingCandidate")
+  interviewerAssignments InterviewerAssignment[] @relation("InterviewerAssignments")
+  interviewFeedbackGiven InterviewFeedback[] @relation("FeedbackInterviewer")
+  hiringDecisionsMade HiringDecision[] @relation("DecisionMaker")
+  offersSent Offer[] @relation("OfferSender")
+  offersReceived Offer[] @relation("OfferCandidate")
+  assignmentsAssigned InterviewerAssignment[] @relation("AssignmentAssigner")
+  notifications Notification[] @relation("NotificationRecipient")
+  sentMessages Message[] @relation("MessageSender")
+  @@map("users")
+}
+
+enum ResumeStatus {
+  PENDING
+  UPLOADED
+  PARSING
+  PARSED
+  FAILED
+}
+
+enum DocumentOwnerType {
+  RESUME
+  JOB
+}
+
+model Resume {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  fileKey    String       @unique @map("file_key")
+  fileName   String       @map("file_name")
+  mimeType   String       @map("mime_type")
+  sizeBytes  Int          @map("size_bytes")
+  status     ResumeStatus @default(PENDING)
+  isPrimary  Boolean      @default(false) @map("is_primary")
+  parsedText String?      @map("parsed_text") @db.Text
+  parsedJson Json?        @map("parsed_json")
+  parseError String?      @map("parse_error") @db.Text
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt @default(now()) @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interviews InterviewSession[]
+  applications Application[]
+
+  @@index([userId])
+  @@map("resumes")
+}
+
+model Education {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  institution  String
+  degree       String
+  fieldOfStudy String?   @map("field_of_study")
+  startDate    String?   @map("start_date")
+  endDate      String?   @map("end_date")
+  grade        String?
+  description  String?   @db.Text
+  position     Int       @default(0)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @default(now()) @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("educations")
+}
+
+model Experience {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  company     String
+  title       String
+  location    String?
+  startDate   String    @map("start_date")
+  endDate     String?   @map("end_date")
+  current     Boolean   @default(false)
+  description String?   @db.Text
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @default(now()) @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("experiences")
+}
+
+model UserSkill {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  name            String
+  level           Int      @default(3)
+  yearsExperience Float?   @map("years_experience")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @default(now()) @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("user_skills")
+}
+
+model Project {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  title       String
+  description String   @db.Text
+  techStack   String[] @map("tech_stack")
+  repoUrl     String?  @map("repo_url")
+  liveUrl     String?  @map("live_url")
+  position    Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @default(now()) @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("projects")
+}
+
+model DocumentChunk {
+  id         String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerType  DocumentOwnerType  @map("owner_type")
+  ownerId    String             @map("owner_id") @db.Uuid
+  chunkIndex Int                @map("chunk_index")
+  content    String             @db.Text
+  embedding  Unsupported("vector(1536)")?
+  metadata   Json?
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  @@index([ownerType, ownerId])
+  @@map("document_chunks")
+}
+
+enum InterviewStatus {
+  DRAFT
+  IN_PROGRESS
+  EVALUATING
+  EVALUATED
+  FAILED
+}
+
+enum InterviewDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model InterviewSession {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String              @map("user_id") @db.Uuid
+  resumeId        String?             @map("resume_id") @db.Uuid
+  targetRole      String              @map("target_role")
+  difficulty      InterviewDifficulty @default(MEDIUM)
+  techStack       String[]            @map("tech_stack")
+  durationMinutes Int                 @default(30) @map("duration_minutes")
+  questionCount   Int                 @default(6) @map("question_count")
+  context         String?             @db.Text
+  status          InterviewStatus     @default(DRAFT)
+  startedAt       DateTime?           @map("started_at")
+  completedAt     DateTime?           @map("completed_at")
+  evaluatedAt     DateTime?           @map("evaluated_at")
+  overallScore    Int?                @map("overall_score")
+  summary         String?             @db.Text
+  evaluationError String?             @map("evaluation_error") @db.Text
+  strengths       String[]            @default([])
+  improvements    String[]            @default([])
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @default(now()) @map("updated_at")
+
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume    Resume?             @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  questions InterviewQuestion[]
+  screeningReport ScreeningReport?
+  bookings  InterviewBooking[] @relation("SessionBookings")
+  assignments InterviewerAssignment[] @relation("SessionAssignments")
+  feedbacks InterviewFeedback[] @relation("SessionFeedbacks")
+
+  @@index([userId, createdAt])
+  @@map("interview_sessions")
+}
+
+model InterviewQuestion {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId        String    @map("session_id") @db.Uuid
+  position         Int
+  prompt           String    @db.Text
+  category         String
+  expectedPoints   String[]  @map("expected_points")
+  isFollowUp       Boolean   @default(false) @map("is_follow_up")
+  sourceQuestionId String?   @map("source_question_id") @db.Uuid
+  answer           String?   @db.Text
+  answeredAt       DateTime? @map("answered_at")
+  technical        Int?
+  clarity          Int?
+  depth            Int?
+  score            Int?
+  feedback         String?   @db.Text
+  strengths        String[]  @default([])
+  improvements     String[]  @default([])
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @default(now()) @map("updated_at")
+
+  session InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, position])
+  @@index([sessionId])
+  @@map("interview_questions")
+}
+
+model Session {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+enum OrganizationRole {
+  OWNER
+  ADMIN
+  RECRUITER
+  INTERVIEWER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+model Organization {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  slug        String   @unique
+  logoUrl     String?  @map("logo_url")
+  website     String?
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @default(now()) @map("updated_at")
+  isVerified  Boolean  @default(false) @map("is_verified")
+  verifiedAt  DateTime? @map("verified_at")
+
+  createdBy   User?                @relation("OrganizationCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  activeForUsers User[]            @relation("ActiveOrganization")
+  members     OrganizationMember[]
+  invitations Invitation[]
+  departments Department[]
+  jobs        Job[]
+
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  departmentId   String?          @map("department_id") @db.Uuid
+  role           OrganizationRole @default(INTERVIEWER)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @default(now()) @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@index([departmentId])
+  @@map("organization_members")
+}
+
+model Invitation {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  departmentId   String?          @map("department_id") @db.Uuid
+  email          String
+  role           OrganizationRole @default(INTERVIEWER)
+  token          String           @unique
+  status         InvitationStatus @default(PENDING)
+  invitedById    String?          @map("invited_by_id") @db.Uuid
+  expiresAt      DateTime         @map("expires_at")
+  acceptedAt     DateTime?        @map("accepted_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  department   Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  invitedBy    User?        @relation(fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([email])
+  @@index([departmentId])
+  @@map("invitations")
+}
+
+model Department {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  name           String
+  description    String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @default(now()) @map("updated_at")
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      OrganizationMember[]
+  invitations  Invitation[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("departments")
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+}
+
+enum WorkMode {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+enum ExperienceLevel {
+  ENTRY
+  JUNIOR
+  MID
+  SENIOR
+  LEAD
+}
+
+model Job {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId   String          @map("organization_id") @db.Uuid
+  createdById      String?         @map("created_by_id") @db.Uuid
+  title            String
+  slug             String          @unique
+  description      String          @db.Text
+  requirements     String          @default("") @db.Text
+  skills           String[]        @default([])
+  employmentType   EmploymentType  @default(FULL_TIME) @map("employment_type")
+  experienceLevel  ExperienceLevel @default(MID) @map("experience_level")
+  workMode         WorkMode        @default(ONSITE) @map("work_mode")
+  location         String
+  salaryMin        Int?            @map("salary_min")
+  salaryMax        Int?            @map("salary_max")
+  salaryCurrency   String          @default("USD") @map("salary_currency")
+  status           JobStatus       @default(DRAFT)
+  views            Int             @default(0)
+  publishedAt      DateTime?       @map("published_at")
+  closedAt         DateTime?       @map("closed_at")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @default(now()) @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation("JobCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  savedBy      SavedJob[]
+  applications Application[]
+  slots        InterviewSlot[] @relation("JobSlots")
+  bookings     InterviewBooking[] @relation("JobBookings")
+  screeningTemplate ScreeningTemplate?
+
+  @@index([status, publishedAt])
+  @@index([organizationId, status])
+  @@index([workMode, experienceLevel])
+  @@index([salaryMin, salaryMax])
+  // Trigram keyword search + GIN skills array, declared here so migrations
+  // do not drop the hand-written Phase 5 indexes.
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "jobs_title_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "jobs_description_trgm_idx")
+  @@index([requirements(ops: raw("gin_trgm_ops"))], type: Gin, map: "jobs_requirements_trgm_idx")
+  @@index([skills], type: Gin, map: "jobs_skills_gin_idx")
+  @@map("jobs")
+}
+
+model SavedJob {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  jobId     String   @map("job_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@index([userId, createdAt])
+  @@index([jobId])
+  @@map("saved_jobs")
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SCREENING
+  INTERVIEW
+  OFFER
+  HIRED
+  REJECTED
+}
+
+model Application {
+  id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId       String            @map("job_id") @db.Uuid
+  candidateId String            @map("candidate_id") @db.Uuid
+  resumeId    String?           @map("resume_id") @db.Uuid
+  coverNote   String            @default("") @map("cover_note") @db.Text
+  status      ApplicationStatus @default(APPLIED)
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @default(now()) @map("updated_at")
+
+  job       Job                      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidate User                     @relation("CandidateApplications", fields: [candidateId], references: [id], onDelete: Cascade)
+  resume    Resume?                  @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  history   ApplicationStatusHistory[]
+  screeningReport ScreeningReport?
+  hiringDecision HiringDecision? @relation("ApplicationDecisions")
+  offer Offer? @relation("ApplicationOffers")
+
+  @@unique([jobId, candidateId])
+  @@index([candidateId, createdAt])
+  @@index([jobId, status])
+  @@index([status, updatedAt])
+  @@map("applications")
+}
+
+model ApplicationStatusHistory {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId String             @map("application_id") @db.Uuid
+  fromStatus    ApplicationStatus? @map("from_status")
+  toStatus      ApplicationStatus  @map("to_status")
+  actorId       String?            @map("actor_id") @db.Uuid
+  note          String             @default("") @db.Text
+  createdAt     DateTime           @default(now()) @map("created_at")
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  actor       User?       @relation("ApplicationStatusActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+  @@index([actorId])
+  @@map("application_status_history")
+}
+
+enum ScreeningRecommendation {
+  SHORTLIST
+  REJECT
+  HOLD
+}
+
+enum ScreeningReportStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model ScreeningTemplate {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId           String   @unique @map("job_id") @db.Uuid
+  title           String   @default("Screening") @map("title")
+  description     String?  @map("description") @db.Text
+  passingThreshold Int      @default(70) @map("passing_threshold")
+  deadlineAt      DateTime? @map("deadline_at")
+  customQuestions Json?    @map("custom_questions") @db.Json
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @default(now()) @map("updated_at")
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("screening_templates")
+}
+
+model ScreeningReport {
+  id                String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId     String                @unique @map("application_id") @db.Uuid
+  interviewSessionId String?              @unique @map("interview_session_id") @db.Uuid
+  status            ScreeningReportStatus @default(PENDING) @map("status")
+  overallScore      Int                   @default(0) @map("overall_score")
+  passed            Boolean               @default(false) @map("passed")
+  redFlags          String[]              @default([]) @map("red_flags")
+  skillBreakdown    Json?                 @map("skill_breakdown") @db.Json
+  transcriptHighlights Json?           @map("transcript_highlights") @db.Json
+  recommendation    ScreeningRecommendation? @map("recommendation")
+  reviewerNote      String?               @map("reviewer_note") @db.Text
+  reviewedById      String?               @map("reviewed_by_id") @db.Uuid
+  reviewedAt        DateTime?             @map("reviewed_at")
+  evaluatedAt       DateTime?             @map("evaluated_at")
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @default(now()) @map("updated_at")
+
+  application       Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  interviewSession  InterviewSession? @relation(fields: [interviewSessionId], references: [id], onDelete: SetNull)
+  reviewer          User?         @relation("ScreeningReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@map("screening_reports")
+}
+
+enum InterviewSlotStatus {
+  AVAILABLE
+  BOOKED
+  COMPLETED
+  CANCELLED
+}
+
+enum InterviewBookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum HireRecommendation {
+  HIRE
+  NO_HIRE
+  MAYBE
+}
+
+enum DecisionOutcome {
+  HIRE
+  REJECT
+  HOLD
+}
+
+enum OfferStatus {
+  SENT
+  ACCEPTED
+  DECLINED
+  REVOKED
+}
+
+model InterviewSlot {
+  id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId       String            @map("job_id") @db.Uuid
+  title       String            @default("Interview") @map("title")
+  startTime   DateTime          @map("start_time")
+  endTime     DateTime          @map("end_time")
+  timeZone    String            @default("UTC") @map("time_zone")
+  status      InterviewSlotStatus @default(AVAILABLE) @map("status")
+  maxCandidates Int             @default(1) @map("max_candidates")
+  createdById String            @map("created_by_id") @db.Uuid
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @default(now()) @map("updated_at")
+
+  job         Job               @relation("JobSlots", fields: [jobId], references: [id], onDelete: Cascade)
+  createdBy   User              @relation("SlotCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  bookings    InterviewBooking[] @relation("SlotBookings")
+
+  @@index([jobId, startTime])
+  @@index([status, startTime])
+  @@map("interview_slots")
+}
+
+model InterviewBooking {
+  id          String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slotId      String                @map("slot_id") @db.Uuid
+  candidateId String                @map("candidate_id") @db.Uuid
+  jobId       String                @map("job_id") @db.Uuid
+  sessionId   String?               @map("session_id") @db.Uuid
+  status      InterviewBookingStatus @default(PENDING) @map("status")
+  bookedAt    DateTime?             @map("booked_at")
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @default(now()) @map("updated_at")
+
+  slot        InterviewSlot         @relation("SlotBookings", fields: [slotId], references: [id], onDelete: Cascade)
+  candidate   User                  @relation("BookingCandidate", fields: [candidateId], references: [id], onDelete: Cascade)
+  job         Job                   @relation("JobBookings", fields: [jobId], references: [id], onDelete: Cascade)
+  session     InterviewSession?     @relation("SessionBookings", fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@unique([slotId, candidateId])
+  @@index([candidateId, status])
+  @@index([jobId, status])
+  @@map("interview_bookings")
+}
+
+model InterviewerAssignment {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId   String   @map("session_id") @db.Uuid
+  interviewerId String @map("interviewer_id") @db.Uuid
+  assignedById String? @map("assigned_by_id") @db.Uuid
+  assignedAt  DateTime @default(now()) @map("assigned_at")
+
+  session     InterviewSession @relation("SessionAssignments", fields: [sessionId], references: [id], onDelete: Cascade)
+  interviewer User           @relation("InterviewerAssignments", fields: [interviewerId], references: [id], onDelete: Cascade)
+  assignedBy  User?          @relation("AssignmentAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([sessionId, interviewerId])
+  @@index([interviewerId])
+  @@map("interviewer_assignments")
+}
+
+model InterviewFeedback {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId         String   @map("session_id") @db.Uuid
+  interviewerId     String   @map("interviewer_id") @db.Uuid
+  overallRating     Int      @default(3) @map("overall_rating")
+  hireRecommendation HireRecommendation @default(MAYBE) @map("hire_recommendation")
+  strengths         String[] @default([]) @map("strengths")
+  concerns          String[] @default([]) @map("concerns")
+  feedbackText      String?  @map("feedback_text") @db.Text
+  submittedAt       DateTime? @map("submitted_at")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @default(now()) @map("updated_at")
+
+  session     InterviewSession @relation("SessionFeedbacks", fields: [sessionId], references: [id], onDelete: Cascade)
+  interviewer User           @relation("FeedbackInterviewer", fields: [interviewerId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, interviewerId])
+  @@index([interviewerId])
+  @@map("interview_feedback")
+}
+
+model HiringDecision {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId String        @map("application_id") @db.Uuid
+  decision    DecisionOutcome   @map("decision")
+  rationale   String?          @map("rationale") @db.Text
+  decidedById String?          @map("decided_by_id") @db.Uuid
+  decidedAt   DateTime?        @map("decided_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @default(now()) @map("updated_at")
+
+  application Application @relation("ApplicationDecisions", fields: [applicationId], references: [id], onDelete: Cascade)
+  decidedBy   User?       @relation("DecisionMaker", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@unique([applicationId])
+  @@map("hiring_decisions")
+}
+
+model Offer {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicationId String        @unique @map("application_id") @db.Uuid
+  candidateId  String         @map("candidate_id") @db.Uuid
+  sentById     String?        @map("sent_by_id") @db.Uuid
+  position     String         @map("position")
+  compensation Int            @map("compensation")
+  currency     String         @default("USD") @map("currency")
+  startDate    DateTime       @map("start_date")
+  expiryDate   DateTime       @map("expiry_date")
+  status       OfferStatus    @default(SENT) @map("status")
+  offerLetterUrl String?     @map("offer_letter_url") @db.Text
+  acceptedAt   DateTime?      @map("accepted_at")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @default(now()) @map("updated_at")
+
+  application Application @relation("ApplicationOffers", fields: [applicationId], references: [id], onDelete: Cascade)
+  candidate   User          @relation("OfferCandidate", fields: [candidateId], references: [id], onDelete: Cascade)
+  sentBy      User?         @relation("OfferSender", fields: [sentById], references: [id], onDelete: SetNull)
+
+  @@map("offers")
+}
+
+enum NotificationType {
+  APPLICATION
+  MESSAGE
+  INTERVIEW
+  OFFER
+  SYSTEM
+}
+
+model Notification {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType @default(SYSTEM) @map("type")
+  title     String           @map("title")
+  body      String           @map("body") @db.Text
+  link      String?          @map("link") @db.Text
+  read      Boolean          @default(false) @map("read")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+enum MessageRole {
+  CANDIDATE
+  RECRUITER
+}
+
+model Conversation {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String?    @map("title") @db.Text
+  participantIds String[] @default([]) @map("participant_ids")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @default(now()) @map("updated_at")
+
+  messages    Message[]
+
+  @@index([updatedAt])
+  @@map("conversations")
+}
+
+model Message {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversationId String @map("conversation_id") @db.Uuid
+  senderId    String     @map("sender_id") @db.Uuid
+  body        String     @map("body") @db.Text
+  readAt      DateTime?  @map("read_at")
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+
